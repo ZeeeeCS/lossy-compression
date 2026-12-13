@@ -63,7 +63,7 @@ def exp_golomb_encode(n: int, k: int) -> str:
 
 def exp_golomb_decode(bits: str, pos: int, k: int) -> tuple[int, int]:
     """Decode one order-``k`` Exp-Golomb value, returning value and next index."""
-    if not isinstance(bits, str) or any(bit not in "01" for bit in bits):
+    if not isinstance(bits, str):
         raise ValueError("bits must be a string containing only '0' and '1'")
     if not isinstance(pos, int) or pos < 0 or pos > len(bits):
         raise ValueError("pos must be a valid bit-string index")
@@ -80,5 +80,7 @@ def exp_golomb_decode(bits: str, pos: int, k: int) -> tuple[int, int]:
     end = cursor + 1 + suffix_length
     if end > len(bits):
         raise EOFError("incomplete Exp-Golomb suffix")
+    if any(bit not in "01" for bit in bits[pos:end]):
+        raise ValueError("bits must be a string containing only '0' and '1'")
     code_value = int("1" + bits[cursor + 1:end], 2)
     return code_value - (1 << k), end
